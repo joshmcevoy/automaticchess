@@ -1,4 +1,4 @@
-import { API_URL } from "./config"
+import { API_URL } from "./config";
 
 export type Bot = {
     id: number;
@@ -37,8 +37,23 @@ export async function fetchJSON<T>(url: string): Promise<T> {
     return response.json();
 }
 
-// gameid or botid or neither, but never both.
-type loadGameOptions = { gameid: number, botid?: never } | { botid: number, gameid?: never } | { gameid?: never, botid?: never }
+type gameSelector =
+  | { gameid: number; botid?: never }
+  | { botid: number; gameid?: never };
+
+type limitSelector = {
+    limit?: number;
+    offset?: number;
+};
+
+type loadGameOptions =
+  | (gameSelector & { limit?: never; offset?: never })
+  | (limitSelector & { gameid?: never; botid?: never; });
+
+// takes in a botid, gameid, offset and a a limit
+// by default with no parameters provided get all games
+// if limit set, get 0 - x games or offset to x + offset if offset offset
+// if botid set, get games played by that bot
 export async function loadGame(options: loadGameOptions = {}): Promise<Game[]> {
     let endpoint = "/api/games";
 
@@ -54,11 +69,23 @@ export async function loadGame(options: loadGameOptions = {}): Promise<Game[]> {
         }
     }
 
+    if (options.limit !== undefined || options.offset !== undefined) {
+        const limit = options.limit ?? 0;
+        const offset = options.offset ?? 0;
+
+        endpoint = `/api/games?limit=${limit}&offset=${offset}`;
+
+        console.log(endpoint);
+    }
+
     const result: Game[] = await fetchJSON<Game[]>(API_URL + endpoint);
 
-    console.log(result);
-
     return result;
+}
+
+export async function loadGameCount(): Promise<number> {
+    const result = await fetchJSON<{count: number}>(API_URL + "/api/games/count");
+    return result.count;
 }
 
 export async function loadBot(botid?: number): Promise<Bot[]> {

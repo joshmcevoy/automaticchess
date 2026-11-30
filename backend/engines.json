@@ -45,6 +45,13 @@
             "config": {
                 "Hash": 32
             }
+        },
+        {
+            "name": "Random",
+            "filename": "random",
+            "profilepicture": "engineimg/sunfish.jpg",
+            "config": {
+            }
         }
     ]
 }

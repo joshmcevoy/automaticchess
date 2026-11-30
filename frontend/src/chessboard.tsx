@@ -106,21 +106,22 @@ function Move(ucimove: string, board: Board): Board {
     return nextBoard;
 }
 
-function Chessboard({ game, setGame, setMoveList, width = 90, height = 90 }: {
+function Chessboard({ game, setGame, setMoveList, width = 90, height = 90, hideResults=false }: {
     game: Game;
     setGame: React.Dispatch<React.SetStateAction<Game | null>>;
     setMoveList: React.Dispatch<React.SetStateAction<string[][]>> | undefined;
     width?: number;
     height?: number;
+    hideResults?: boolean;
 }) {
     const [board, setBoard] = useState<Board>(parseFEN());
     const [winnerPaneVisible, setWinnerPaneVisible] = useState(false);
 
     useEffect(() => {
-        if (game?.ongoing === false) {
+        if (game?.ongoing === false && !hideResults) {
             setWinnerPaneVisible(true);
         }
-    }, [game?.ongoing])
+    }, [game?.ongoing, hideResults])
 
     // receive each board move
     useEffect(() => {
@@ -191,7 +192,7 @@ function Chessboard({ game, setGame, setMoveList, width = 90, height = 90 }: {
                     return updatedGame;
                 });
 
-                setWinnerPaneVisible(true);
+                if (!hideResults) setWinnerPaneVisible(true);
             }
         };
 

@@ -23,6 +23,7 @@ def getGames(request, gameId=None):
     # get up to a limit and offset
     if limit is not None:
         limit = int(limit)
+        games = Game.objects.order_by("-id")
         games = games[offset:offset + limit]
     else:
         games = games[offset:]
@@ -69,5 +70,5 @@ def getGames(request, gameId=None):
 
     return JsonResponse(results, safe=False)
 
-def getGame(request, gameId):
-    return JsonResponse({"ok": True})
+def getCount(request):
+    return JsonResponse({"count": Game.objects.count()})

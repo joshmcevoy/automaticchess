@@ -43,3 +43,16 @@
     display: flex;
     align-items: center;
 }
+
+/* pagination */
+
+.pageNum {
+    font-size: 14pt;
+    margin-right: 5px;
+    padding: 5px;
+}
+
+.pageNum.selected {
+    background-color: var(--colour-accent1-primary);
+    color: var(--colour-text-inverted);
+}

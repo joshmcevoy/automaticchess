@@ -43,7 +43,7 @@
 }
 
 .rgRow {
-    border-bottom: 1px solid var(--colour-background-tertiary);
+    border-bottom: 1px solid var(--colour-divider);
 }
 
 .rgRow > th,

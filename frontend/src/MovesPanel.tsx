@@ -8,7 +8,7 @@ function MovesPanel({ moveList }: MovesPanelProps) {
     return (
         <div className="movesPanel">
             <div className="movesPanelCurrentGame">
-                <h2>Move History</h2>
+                <h2 style={{ margin: "0.83em" }}>Move History</h2>
             </div>
             <div className="movesPlayed">
                 {moveList.map((pair, index) => (

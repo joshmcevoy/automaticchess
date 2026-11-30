@@ -10,6 +10,8 @@
     --colour-background-content: #FFF9F0;
     --colour-background-content-secondary: #f8f1e6;
 
+    --colour-divider: #DCDDD3;
+
     --colour-white: #FFFFFF;
 
     --colour-square-l: #E3E9D8;
@@ -39,6 +41,8 @@
 
         --colour-background-content: #292522;
         --colour-background-content-secondary: #332D29;
+
+        --colour-divider: #3c3c39;
 
         --colour-white: #FFFFFF;
 
@@ -77,6 +81,7 @@ h1 {
 h2 {
     font-family: "Newsreader", serif;
     font-weight: 600;
+    margin: 0;
 }
 
 h3 {
@@ -95,7 +100,7 @@ h4 {
 
 hr {
     border: none;
-    border-top: 1px solid #DCDDD3;
+    border-top: 1px solid var(--colour-divider);
     margin-top: 10px; margin-bottom: 10px;
 }
 
@@ -109,6 +114,12 @@ p {
     margin-bottom: 8px
 }
 
+.subtitle {
+    font-size: 15pt;
+    font-style: italic;
+    color: var(--colour-text-secondary);
+}
+
 /* tables */
 
 td, tr, table {
@@ -118,6 +129,29 @@ td, tr, table {
 td, th {
     text-align: left;
     font-size: 18px;
+}
+
+th {
+    color: var(--colour-text-secondary);
+}
+
+.pageTitleBanner {
+    display: flex;
+    padding-top: 10px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--colour-divider);
+}
+
+.pageTitleBanner > .left {
+    width: 50%;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.pageTitleBanner > .right {
+    width: 50%;
+    display: flex;
+    justify-content: flex-end;
 }
 
 /* main screen */

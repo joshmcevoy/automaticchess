@@ -34,8 +34,14 @@ function EngineView() {
                 setRecentGames(games.toReversed());
 
                 const winCount = games.filter(
-                    game => console.log(game)
+                    game => game.winner?.playerid === botData?.playerid
                 ).length;
+
+                const winCountTest = games.filter(
+                    game => game.winner?.playerid === botData?.playerid
+                );
+
+                console.log(winCountTest);
 
                 const drawCount = games.filter(
                     game => game.isDraw == true
