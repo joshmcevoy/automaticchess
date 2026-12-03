@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 import './style/ladder.css'
 import { PROJ_NAME } from './config'
-import { loadBot, type Bot } from "./loadGame";
+import { loadBots, type Bot } from './api/bots';
 
 function Ladder() {
 
     const [botData, setBotData] = useState<Bot[] | null>(null);
 
     useEffect(() => {
-        loadBot()
-            .then(bots => {
+        loadBots()
+            .then(data => {
+                if (data === null || data.bots == null) { return; }
+
+                const bots = data.bots;
+
                 const botsSortedElo = bots.sort((a, b) => b.elo - a.elo);
                 setBotData(botsSortedElo);
                 console.log(bots);

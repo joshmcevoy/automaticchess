@@ -1,15 +1,25 @@
-import { useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import { useEffect, useState } from "react";
 import styles from "./style/EngineView.module.css";
-import { loadBot, loadGame, type Bot, type Game } from "./loadGame";
+import { loadBot, type Bot } from "./api/bots";
+import { loadGames, type Game } from "./api/games";
 import { API_URL, PROJ_NAME } from "./config";
+import Pagination from "./Pagination";
 
 function EngineView() {
     const { id } = useParams();
 
+    const [params, setParams] = useSearchParams();
+
+    const pageNum = Number(params.get("page"));
+    const page = Number.isNaN(pageNum) ? 0 : pageNum;
+
+    const offset = Math.max(0, page - 1);
+    const resultsPerPage = 20;
+
     const [botData, setBotData] = useState<Bot | null>(null)
     const [recentGames, setRecentGames] = useState<Game[] | null>(null);
-    const totalGames = recentGames?.length ?? 0;
+    const [totalRecentGames, setTotalRecentGames] = useState(0);
 
     const [wins, setWins] = useState(0);
     const [draws, setDraws] = useState(0);
@@ -19,19 +29,26 @@ function EngineView() {
         if (!id) return;
         let ignore = false;
 
-        loadBot(Number(id))
+        loadBot({ botId: Number(id) })
             .then(bot => {
+                if (bot === null) return;
+
                 if (!ignore) {
-                    setBotData(bot[0]);
+                    setBotData(bot);
                 }
             })
             .catch(console.error)
 
-        loadGame({ botid: Number(id) })
-            .then(games => {
+        loadGames({ botId: Number(id), limit: 20, offset: (offset ?? 0) * resultsPerPage })
+            .then(data => {
+                if (data === null || data.games === null) return;
                 if (ignore) return;
 
+                const games = data.games;
+                const gamesTotal = data.total;
+
                 setRecentGames(games.toReversed());
+                setTotalRecentGames(gamesTotal);
 
                 const winCount = games.filter(
                     game => game.winner?.playerid === botData?.playerid
@@ -60,7 +77,7 @@ function EngineView() {
         return () => {
             ignore = true;
         };
-    }, [id]);
+    }, [id, offset]);
 
     function timestampToMonthYear(timestamp: string) {
         return new Intl.DateTimeFormat("en-US", {
@@ -68,6 +85,46 @@ function EngineView() {
           year: "numeric",
           timeZone: "UTC",
         }).format(new Date(parseInt(timestamp) * 1000));
+    }
+
+    function recentGamesTable(recentGames?: Game[]) {
+        if (recentGames === undefined) return;
+
+        return (
+            <>
+                <table className={styles.rgTable}>
+                    <tr className={styles.rgRow}>
+                        <th className={styles.rgHeader}>Engines</th>
+                        <th className={styles.rgHeader}>Result</th>
+                        <th className={styles.rgHeader}>Moves</th>
+                        <th className={styles.rgHeader}>Played</th>
+                    </tr>
+                    {recentGames.map(({ white, black, winner, ongoing, isDraw, timestamp, moves }) => (
+                        <tr className={styles.rgRow}>
+                            <td className={styles.rgTableData}>{black.name} v {white.name}</td>
+                            <td className={styles.rgTableData}>
+                                {winner?.playerid == null ? (
+                                    <>
+                                        {isDraw == true && ongoing == false ? (
+                                            <div>DRAW</div>
+                                        ) : (
+                                            <div>Ongoing</div>
+                                        )}
+                                    </>
+                                ) : (
+                                    <>
+                                        <div className={styles.result}>{winner.playerid === black.playerid ? "1" : "0"}</div>
+                                        <div className={styles.result}>{winner.playerid === white.playerid ? "1" : "0"}</div>
+                                    </>
+                                )}
+                            </td>
+                            <td className={styles.rgTableData}>{moves.length}</td>
+                            <td className={styles.rgTableData}>{new Date(timestamp * 1000).toLocaleDateString()}</td>
+                        </tr>
+                    ))}
+                </table>
+            </>
+        );
     }
 
     return (
@@ -112,51 +169,26 @@ function EngineView() {
                 <hr></hr>
                 <div className={styles.gameDetail}>
                     <div className={styles.recentGames}>
-                        <p className={styles.headingText}>Recent Games</p>
-                        <table className={styles.rgTable}>
-                            <tr className={styles.rgRow}>
-                                <th className={styles.rgHeader}>Engines</th>
-                                <th className={styles.rgHeader}>Result</th>
-                                <th className={styles.rgHeader}>Moves</th>
-                                <th className={styles.rgHeader}>Played</th>
-                            </tr>
-                            {recentGames?.map(({ white, black, winner, ongoing, isDraw, timestamp, moves }) => (
-                                <tr className={styles.rgRow}>
-                                    <td className={styles.rgTableData}>{black.name} v {white.name}</td>
-                                    <td className={styles.rgTableData}>
-                                        {winner?.playerid == null ? (
-                                            <>
-                                                {isDraw == true && ongoing == false ? (
-                                                    <div>DRAW</div>
-                                                ): (
-                                                    <div>Ongoing</div>
-                                                )}
-                                            </>
-                                        ) : (
-                                            <>
-                                                <div className={styles.result}>{ winner.playerid === black.playerid ? "1" : "0"}</div>
-                                                <div className={styles.result}>{winner.playerid === white.playerid ? "1" : "0"}</div>
-                                            </>
-                                        )}
-                                    </td>
-                                    <td className={styles.rgTableData}>{ moves.length }</td>
-                                    <td className={styles.rgTableData}>{ new Date(timestamp * 1000).toLocaleDateString() }</td>
-                                </tr>
-                            ))}
-                        </table>
+                        <Pagination
+                            title="Recent Games"
+                            data={recentGames}
+                            dataCount={totalRecentGames}
+                            renderTable={(recentGames) => recentGamesTable(recentGames)}
+                        />
+
                     </div>
 
                     <div className={styles.engineExtraDetail}>
                         <p className={styles.headingText}>Record</p>
                         <div className={styles.wldRatio}>
                             <div className={styles.winSegment} style={{
-                                width: `${totalGames > 0 ? (wins / totalGames) * 100 : 0}%`
+                                width: `${totalRecentGames > 0 ? (wins / totalRecentGames) * 100 : 0}%`
                             }} />
                             <div className={styles.drawSegment} style={{
-                                width: `${totalGames > 0 ? (draws / totalGames) * 100 : 0}%`
+                                width: `${totalRecentGames > 0 ? (draws / totalRecentGames) * 100 : 0}%`
                             }} />
                             <div className={styles.lossSegment} style={{
-                                width: `${totalGames > 0 ? (losses / totalGames) * 100 : 0}%`
+                                width: `${totalRecentGames > 0 ? (losses / totalRecentGames) * 100 : 0}%`
                             }} />
                         </div>
                         <table style={{ paddingTop: "23px" }}>

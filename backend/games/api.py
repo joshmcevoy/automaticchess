@@ -5,70 +5,100 @@ from bots.serializers import serializeBot
 
 from .models import Game
 
-# get all or single game
-# /api/games or
-# /api/games/<gameid>
-def getGames(request, gameId=None):
-    limit = request.GET.get("limit")
-    offset = int(request.GET.get("offset", 0))
-    getLatest = request.GET.get("latest") is not None
-    botId = request.GET.get("botid")
+def getMovesJSON(game):
+    moves = [
+        {
+            "id": move.id,
+            "moveNum": move.moveNum,
+            "move": move.move
+        }
+        for move in game.moves.all()
+    ]
+    return moves
 
-    games = (Game.objects.select_related("white", "black", "winner").prefetch_related("moves"))
-
-    # get single game
-    if gameId is not None:
-        games = games.filter(gameid = gameId)
-
-    # get up to a limit and offset
-    if limit is not None:
-        limit = int(limit)
-        games = Game.objects.order_by("-id")
-        games = games[offset:offset + limit]
-    else:
-        games = games[offset:]
-
-    # get all games for a bot based on id
-    if botId is not None:
-        games = games.filter(
-            Q(white__playerid=botId) |
-            Q(black__playerid=botId)
-        )
-
-    # get latest
-    if getLatest:
-        games = games.order_by("-id")[:1]
-
-    if len(games) == 0:
-        return JsonResponse({"error": "Game not found"})
-
-    results = []
-
-    for game in games:
-        moves = [
-            {
-                "id": move.id,
-                "moveNum": move.moveNum,
-                "move": move.move
-            }
-            for move in game.moves.all()
-        ]
-
-        gameInfo = {
+def getGameInfoJSON(game):
+    gameInfo = {
             "id": game.id,
-            "gameid": str(game.gameid),
+            "gameid": game.gameid,
             "white": serializeBot(game.white),
             "black": serializeBot(game.black),
             "winner": serializeBot(game.winner) if game.winner is not None else None,
             "ongoing": game.winner is None and game.isDraw is False,
             "isDraw": game.isDraw,
             "timestamp": game.timestamp,
-            "moves": moves
+            "moves": getMovesJSON(game)
         }
 
-        results.append(gameInfo)
+    return gameInfo
+
+# Get page of games. Optionally by botid
+# api/games
+# Arguments:
+# ?botid=x
+# ?offset=x
+# ?limit=x
+def getGames(request):
+    botId = request.GET.get("botid", None)
+    limit = int(request.GET.get("limit", 10))
+    offset = int(request.GET.get("offset", 0))
+    order = request.GET.get("order", "asc")
+
+    games = (Game.objects.select_related("white", "black", "winner").prefetch_related("moves"))
+
+    # filter by botid if provided
+    if botId is not None:
+        games = games.filter(
+            Q(white__playerid=botId) |
+            Q(black__playerid=botId)
+        )
+
+    games = games.order_by("-id") if order == "desc" else games.order_by("id")
+
+    # filter to limit and offset
+    games = games[offset:offset + limit]
+
+    if len(games) == 0:
+        return JsonResponse({"error": "No games found"}, status=404)
+
+    gameInfo = [ getGameInfoJSON(game) for game in games ]
+
+    results = {
+        "total": Game.objects.count(),
+        "games": gameInfo
+    }
 
     return JsonResponse(results, safe=False)
 
-def getCount(request):
-    return JsonResponse({"count": Game.objects.count()})
+# Get game by id
+# api/games/<gameid>
+def getGame(request, gameId):
+    try:
+        game = (Game.objects.select_related("white", "black", "winner").prefetch_related("moves").get(gameid = gameId))
+    except Game.DoesNotExist:
+         return JsonResponse({"error": "Game not found"}, status=404)
+
+    return JsonResponse(getGameInfoJSON(game), safe=False)
+
+# Get latest game
+# By default get newest row in games table
+# api/games/latest
+# Arguments:
+# ?ongoing=<bool> if true, get newest row that is "ongoing"
+#                 (no winner and not drawn). defaults to false
+def getLatestGame(request):
+    ongoing = request.GET.get("ongoing", "false").lower() == "true"
+
+    games = (Game.objects.select_related("white", "black", "winner").prefetch_related("moves"))
+
+    if ongoing:
+        games = games.filter(
+            winner__isnull=True,
+            isDraw=False
+        )
+
+    game = games.order_by("-id").first()
+
+    if game is None:
+        return JsonResponse({"error": "Game not found"}, status=404)
+
+    return JsonResponse(getGameInfoJSON(game), safe=False)

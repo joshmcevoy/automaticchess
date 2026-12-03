@@ -1,10 +1,12 @@
 import styles from './style/WinnerPane.module.css';
-import { type Game } from './loadGame.ts';
+import { type Game } from './api/games.ts';
 import { API_URL } from './config.ts';
 
-function WinnerPane({ game, onClose }: { game: Game; onClose: () => void }) {
+function WinnerPane({ game, onClose }: { game?: Game; onClose: () => void }) {
 
     function getResultText() {
+
+        if (game === undefined) { return }
 
         if (game.isDraw) {
             return (

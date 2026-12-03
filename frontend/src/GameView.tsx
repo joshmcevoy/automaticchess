@@ -3,7 +3,8 @@ import { useState, useEffect } from 'react';
 import Chessboard from './Chessboard';
 import MovesPanel from './MovesPanel';
 import styles from './style/GameView.module.css';
-import { loadGame, type Game, type Bot } from "./loadGame";
+import { loadGameLatest, type Game } from "./api/games";
+import { type Bot } from "./api/bots";
 import { API_URL, PROJ_NAME } from "./config";
 
 function GameView() {
@@ -15,9 +16,10 @@ function GameView() {
 
     useEffect(() => {
         console.log(gameId);
-        loadGame({ gameid: Number(gameId) })
-            .then(data => {
-                const game = data[0];
+        loadGameLatest({ ongoing: true })
+            .then(game => {
+                if (game === null) return;
+
                 console.log(`Loaded game id: ${game.gameid}`);
                 console.log(game);
                 setGame(game);

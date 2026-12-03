@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router';
 import styles from './style/GameHistoryView.module.css';
-import { loadGame, loadGameCount, type Game } from "./loadGame";
+import { loadGames, type Game } from './api/games';
 import Chessboard from './Chessboard';
+import Pagination from './Pagination';
 import { PROJ_NAME } from './config';
 
 function GameHistoryView() {
@@ -13,31 +14,31 @@ function GameHistoryView() {
 
     const pageNum = Number(params.get("page"));
     const page = Number.isNaN(pageNum) ? 0 : pageNum;
-    const [gameCount, setGameCount] = useState(0);
-    const [lastPage, setLastPage] = useState(0);
 
     const offset = Math.max(0, page - 1);
     const resultsPerPage = 20;
 
-    useEffect(() => {
-        console.log(offset);
+    const [gameCount, setGameCount] = useState(0);
+    const [lastPage, setLastPage] = useState(0);
 
+
+    useEffect(() => {
         const fetchGames = () => {
-            loadGame({ limit: resultsPerPage, offset: (offset ?? 0) * resultsPerPage })
-                .then(games => {
-                    setGameData([...games])
+            loadGames({ limit: resultsPerPage, offset: (offset ?? 0) * resultsPerPage })
+                .then(data => {
+                    if (data === null || data.games == null) return;
+
+                    const games = data.games;
+                    const totalGames = data.total;
+
+                    setGameData([...games]);
+                    setGameCount(totalGames);
+                    setLastPage(Math.ceil(totalGames / resultsPerPage));
                 })
                 .catch(console.error);
         };
 
         fetchGames();
-
-        loadGameCount()
-            .then(count => {
-                setGameCount(count);
-                setLastPage(Math.ceil(count / resultsPerPage))
-            })
-            .catch(console.error);
 
         const interval = setInterval(fetchGames, 10000);
 
@@ -79,76 +80,48 @@ function GameHistoryView() {
         return (<>Unknown</>);
     }
 
-    function renderPagination() {
-        const start = Math.max(1, page - 2);
-        const pages: number[] = Array.from({ length: 5 }, (_, index) => start + index);
-
-        return (
-            <>
-                {pages.map((pageNum) => {
-                    return (
-                        <Link to={`?page=${pageNum}`}>
-                            <span className={`${styles.pageNum} ${pageNum === Math.max(1, page) ? styles.selected : ""}`}>
-                                {pageNum}
-                            </span>
-                        </Link>
-                    );
-                })}
-                ...
-                <Link to={`?page=${lastPage}`}>
-                    <span className={`${styles.pageNum} ${lastPage === Math.max(1, page) ? styles.selected : ""}`}>
-                        {lastPage}
-                    </span>
-                </Link>
-            </>
-        );
-    }
-
     return (
         <>
             <title>{`Games - ${PROJ_NAME}`}</title>
-            <div className="pageTitleBanner">
-                <div className="left">
-                    <h2>Game History</h2>
-                    <h3 className="subtitle">{gameCount} games</h3>
-                </div>
-                <div className="right">
-                    <p>{ renderPagination() }</p>
-                </div>
-            </div>
-            <div className="games">
-                <table>
-                    <tr className={styles.tableHeading}>
-                        <th>Board</th>
-                        <th>Players</th>
-                        <th>Results</th>
-                        <th>Moves</th>
-                        <th>Date</th>
-                    </tr>
-                    {gameData?.map((game, index) => (
-                        <tr
-                            key={game.id}
-                            className={index % 2 == 0 ? styles.rowD : styles.rowL}
-                            onClick={() => navigate(`/game/${game.gameid}`)}
-                        >
-                            <td>
-                                <Chessboard game={game} setMoveList={undefined} width={15} height={15} hideResults={true} />
-                            </td>
-                            <td>
-                                <div className={styles.players}>
-                                    <div>{game.white.name}</div>
-                                    <div>{game.black.name}</div>
-                                </div>
-                            </td>
-                            <td>
-                                {renderResult(game)}
-                            </td>
-                            <td>{game.moves.length}</td>
-                            <td>{ formatTimestamp(game.timestamp) }</td>
+            <Pagination
+                title="Game History"
+                subtitle={`${gameCount} games`}
+                data={gameData}
+                dataCount={gameCount}
+                renderTable={(gameData) => (
+                    <table>
+                        <tr className={styles.tableHeading}>
+                            <th>Board</th>
+                            <th>Players</th>
+                            <th>Results</th>
+                            <th>Moves</th>
+                            <th>Date</th>
                         </tr>
-                    ))}
-                </table>
-            </div>
+                        {gameData?.map((game, index) => (
+                            <tr
+                                key={game.id}
+                                className={index % 2 == 0 ? styles.rowD : styles.rowL}
+                                onClick={() => navigate(`/game/${game.gameid}`)}
+                            >
+                                <td>
+                                    <Chessboard game={game} setMoveList={undefined} width={15} height={15} hideResults={true} />
+                                </td>
+                                <td>
+                                    <div className={styles.players}>
+                                        <div>{game.white.name}</div>
+                                        <div>{game.black.name}</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {renderResult(game)}
+                                </td>
+                                <td>{game.moves.length}</td>
+                                <td>{formatTimestamp(game.timestamp)}</td>
+                            </tr>
+                        ))}
+                    </table>
+                )}
+            />
         </>
     )
 }

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import styles from "./style/Chessboard.module.css";
 import WinnerPane from './WinnerPane.tsx';
 import { API_URL_BASE } from "./config";
-import { type Game } from "./loadGame";
+import { type Game } from './api/games.ts';
 
 type Cell = string | null;
 type Board = Cell[][];
