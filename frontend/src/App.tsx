@@ -6,6 +6,7 @@ import EnginesList from "./EnginesList";
 import GameHistoryView from "./GameHistoryView";
 import './style/global.css'
 import AboutView from "./AboutView";
+import { PROJ_NAME } from "./config";
 
 function App() {
     const curRoute = useLocation();
@@ -17,7 +18,7 @@ function App() {
                     <div className="topbar">
                         <div className="topbarL">
                             <p className="logo">
-                                <Link to="/">Automatic Chess</Link>
+                                <Link to="/">{ PROJ_NAME }</Link>
                             </p>
                         </div>
                         <div className="topbarR">

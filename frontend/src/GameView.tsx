@@ -1,9 +1,9 @@
 import { Link, useParams } from "react-router";
 import { useState, useEffect } from 'react';
-import Chessboard from './Chessboard';
+import Chessboard from './chessboard/Chessboard';
 import MovesPanel from './MovesPanel';
 import styles from './style/GameView.module.css';
-import { loadGameLatest, type Game } from "./api/games";
+import { loadGame, loadGameLatest, type Game } from "./api/games";
 import { type Bot } from "./api/bots";
 import { API_URL, PROJ_NAME } from "./config";
 
@@ -15,21 +15,21 @@ function GameView() {
     const [black, setBlack] = useState<Bot | null>(null);
 
     useEffect(() => {
-        console.log(gameId);
-        loadGameLatest({ ongoing: true })
+        (
+            gameId !== undefined
+                ? loadGame({ gameId: Number(gameId) })
+                : loadGameLatest({ ongoing: true })
+        )
             .then(game => {
                 if (game === null) return;
 
                 console.log(`Loaded game id: ${game.gameid}`);
-                console.log(game);
                 setGame(game);
                 setWhite(game.white);
                 setBlack(game.black);
             })
             .catch(console.error);
     }, [gameId])
-
-    const [moveList, setMoveList] = useState<string[][]>([]);
 
     return (
         <>
@@ -44,12 +44,12 @@ function GameView() {
             <div className="boardmovespanel">
                 {game && (
                     <Chessboard
+                        key={game.gameid}
                         game={game}
                         setGame={setGame}
-                        setMoveList={setMoveList}
                     />
                 )}
-                <MovesPanel moveList={moveList} />
+                <MovesPanel game={game} />
             </div>
             <div className={`${styles.playerCard} ${styles.playerWhite}`}>
                 <img src={`${API_URL}${game?.white.profilepicture}`} style={{ paddingRight: "5px" }} width="30" height="30" />

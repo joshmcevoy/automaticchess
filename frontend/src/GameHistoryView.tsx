@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router';
 import styles from './style/GameHistoryView.module.css';
 import { loadGames, type Game } from './api/games';
-import Chessboard from './Chessboard';
+import Chessboard from './chessboard/Chessboard';
 import Pagination from './Pagination';
 import { PROJ_NAME } from './config';
 
@@ -24,7 +24,7 @@ function GameHistoryView() {
 
     useEffect(() => {
         const fetchGames = () => {
-            loadGames({ limit: resultsPerPage, offset: (offset ?? 0) * resultsPerPage })
+            loadGames({ limit: resultsPerPage, offset: (offset ?? 0) * resultsPerPage, order: "desc" })
                 .then(data => {
                     if (data === null || data.games == null) return;
 
@@ -68,7 +68,7 @@ function GameHistoryView() {
             return (<>Draw</>);
         }
 
-        if (game.winner !== undefined) {
+        if (game.winner !== null) {
             return (
                 <div className={styles.results}>
                     <div>{game.winner.id === game.black.id ? "1" : "0"}</div>
@@ -104,7 +104,11 @@ function GameHistoryView() {
                                 onClick={() => navigate(`/game/${game.gameid}`)}
                             >
                                 <td>
-                                    <Chessboard game={game} setMoveList={undefined} width={15} height={15} hideResults={true} />
+                                    <Chessboard
+                                        game={game}
+                                        width={15} height={15}
+                                        hideResults={true}
+                                    />
                                 </td>
                                 <td>
                                     <div className={styles.players}>

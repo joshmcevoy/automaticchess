@@ -72,7 +72,8 @@ class GameManager:
                 {
                     "type": "game.update",
                     "game_id": self.gameId,
-                    "move": move,
+                    "moveId": move.id,
+                    "move": move.move,
                     "ply": len(self.board.move_stack),
                 },
             )
@@ -88,15 +89,16 @@ class GameManager:
 
         moveRaw = engine.getMove(lastPlayedMove)
         moveParsed = self.board.parse_uci(moveRaw)
+        moveNum = self.board.fullmove_number
         self.board.push(moveParsed)
 
-        Move.objects.create(
-            moveNum = self.board.fullmove_number,
+        newMove = Move.objects.create(
+            moveNum = moveNum,
             game = Game.objects.get(gameid=self.gameId),
             move = moveParsed.uci()
         )
 
-        return moveParsed.uci()
+        return newMove
 
     @database_sync_to_async
     def gameOver(self):

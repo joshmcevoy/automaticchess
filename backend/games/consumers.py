@@ -14,7 +14,7 @@ class GameConsumer(AsyncJsonWebsocketConsumer):
             .filter(game_id=self.game_id)
             .order_by("id")
             .annotate(gameid=F("game_id"))
-            .values("moveNum", "gameid", "move")
+            .values("id", "moveNum", "gameid", "move")
         )
 
         board = chess.Board()

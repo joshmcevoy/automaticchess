@@ -68,8 +68,5 @@ export async function loadGames(
         ? `${API_URL}${endpoint}?${query}`
         : `${API_URL}${endpoint}`;
 
-    console.log(reqURL);
-    console.log("hellooooo")
-
     return fetchJSON<GamePage>(reqURL);
 }

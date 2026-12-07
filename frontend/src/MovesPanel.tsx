@@ -1,24 +1,46 @@
 import './style/movesPanel.css'
+import type { Game } from './api/games';
 
-type MovesPanelProps = {
-    moveList: string[][];
-};
+function MovesPanel({ game }: { game: Game | null }) {
 
-function MovesPanel({ moveList }: MovesPanelProps) {
+    const moves = game?.moves ?? [];
+
+    const ongoing = game?.ongoing ?? false;
+
+    function renderMoveRow(row: string[], moveNum: number) {
+        const whiteMove = row[0] ?? "";
+        const blackMove = row[1] ?? (ongoing ? "" : "-");
+
+        return (
+            <div className="movesPanelInner" key={moveNum} style={{ backgroundColor: moveNum % 2 === 1 ? 'var(--colour-background-content)' : 'var(--colour-background-content-secondary)' }}>
+                <div className="movesPanelRow">
+                    <div className="movesPanelL">{moveNum}. {whiteMove}</div>
+                    <div className="movesPanelR">{blackMove}</div>
+                </div>
+            </div>
+        );
+    }
+
+    const moveRows: string[][] = Array.from(
+        { length: Math.ceil(moves.length / 2) + 1 },
+        () => []
+    );
+
+    for (const move of moves) {
+        moveRows[move.moveNum].push(move.move.slice(2, 4));
+    }
+
     return (
         <div className="movesPanel">
             <div className="movesPanelCurrentGame">
                 <h2 style={{ margin: "0.83em" }}>Move History</h2>
             </div>
             <div className="movesPlayed">
-                {moveList.map((pair, index) => (
-                    <div className="movesPanelInner" key={index} style={{ backgroundColor: index % 2 === 0 ? 'var(--colour-background-content)' : 'var(--colour-background-content-secondary)' }}>
-                        <div className="movesPanelRow">
-                            <div className="movesPanelL">{`${index + 1}. ${pair[0]}`}</div>
-                            <div className="movesPanelR">{pair[1]}</div>
-                        </div>
-                    </div>
-                ))}
+                {moveRows.map((row, moveNum) => {
+                    if (moveNum === 0) return null;
+
+                    return renderMoveRow(row, moveNum);
+                })}
             </div>
         </div>
     )
