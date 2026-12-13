@@ -3,7 +3,8 @@
     align-items: center;
     background-color: var(--colour-background-content);
     height: 30px;
-    width: 150px;
+    width: max-content;
+    padding-right: 8px;
 }
 
 .playerBlack {

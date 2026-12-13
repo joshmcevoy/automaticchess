@@ -36,29 +36,30 @@
     padding-bottom: 10px;
 }
 
-/* recent games table */
-
-.rgTable {
-    border-collapse: collapse;
-}
-
-.rgRow {
-    border-bottom: 1px solid var(--colour-divider);
-}
-
-.rgRow > th,
-.rgRow > td {
-    padding-top: 15px; padding-bottom: 15px;
-}
-
-.rgHeader {
-    padding: 0;
-    color: var(--colour-text-secondary);
-}
-
 .headingText {
+    margin-top: 15px; margin-bottom: 23px;
     font-size: 23px;
     font-weight: 500;
+}
+
+.clickableRow {
+    position: relative;
+}
+
+.rowLink::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.clickableRow:hover {
+    background-color: var(--colour-background-tertiary);
+}
+
+.rowLink:focus-visible {
+    outline: 2px solid var(--colour-accent1-primary);
+    outline-offset: 3px;
 }
 
 /* end recent games table */
@@ -90,4 +91,10 @@
 
 .engineAbout {
     line-height: 1.3;
+}
+
+.playingDetails {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
 }

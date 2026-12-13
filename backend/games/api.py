@@ -35,8 +35,8 @@ def getGameInfoJSON(game):
 # api/games
 # Arguments:
 # ?botid=x
-# ?offset=x
-# ?limit=x
+# ?offset=x     default 0
+# ?limit=x      default 10
 def getGames(request):
     botId = request.GET.get("botid", None)
     limit = int(request.GET.get("limit", 10))
@@ -52,6 +52,8 @@ def getGames(request):
             Q(black__playerid=botId)
         )
 
+    gameTotal = games.count()
+
     games = games.order_by("-id") if order == "desc" else games.order_by("id")
 
     # filter to limit and offset
@@ -63,7 +65,7 @@ def getGames(request):
     gameInfo = [ getGameInfoJSON(game) for game in games ]
 
     results = {
-        "total": Game.objects.count(),
+        "total": gameTotal,
         "games": gameInfo
     }
 

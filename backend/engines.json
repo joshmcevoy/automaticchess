@@ -30,15 +30,6 @@
             }
         },
         {
-            "name": "Leela Chess Zero",
-            "filename": "lc0",
-            "profilepicture": "engineimg/lc0.jpeg",
-            "config": {
-                "Threads": 1,
-                "WeightsFile": "/Users/josh/Documents/ch/backend/bots/engines/botBinaries/lc0-weights.gz"
-            }
-        },
-        {
             "name": "Sunfish",
             "filename": "sunfish",
             "profilepicture": "engineimg/sunfish.jpg",

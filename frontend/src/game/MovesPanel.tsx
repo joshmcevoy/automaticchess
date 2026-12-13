@@ -1,7 +1,9 @@
-import './style/movesPanel.css'
-import type { Game } from './api/games';
+import styles from './MovesPanel.module.css';
+import type { Game } from '../api/games';
 
 function MovesPanel({ game }: { game: Game | null }) {
+
+    console.log(game);
 
     const moves = game?.moves ?? [];
 
@@ -12,10 +14,10 @@ function MovesPanel({ game }: { game: Game | null }) {
         const blackMove = row[1] ?? (ongoing ? "" : "-");
 
         return (
-            <div className="movesPanelInner" key={moveNum} style={{ backgroundColor: moveNum % 2 === 1 ? 'var(--colour-background-content)' : 'var(--colour-background-content-secondary)' }}>
-                <div className="movesPanelRow">
-                    <div className="movesPanelL">{moveNum}. {whiteMove}</div>
-                    <div className="movesPanelR">{blackMove}</div>
+            <div className={styles.movesPanelInner} key={moveNum} style={{ backgroundColor: moveNum % 2 === 1 ? 'var(--colour-background-content)' : 'var(--colour-background-content-secondary)' }}>
+                <div className={styles.movesPanelRow}>
+                    <div className={styles.movesPanelL}>{moveNum}. {whiteMove}</div>
+                    <div className={styles.movesPanelR}>{blackMove}</div>
                 </div>
             </div>
         );
@@ -31,11 +33,11 @@ function MovesPanel({ game }: { game: Game | null }) {
     }
 
     return (
-        <div className="movesPanel">
-            <div className="movesPanelCurrentGame">
+        <div className={styles.movesPanel}>
+            <div className={styles.movesPanelCurrentGame}>
                 <h2 style={{ margin: "0.83em" }}>Move History</h2>
             </div>
-            <div className="movesPlayed">
+            <div className={styles.movesPlayed}>
                 {moveRows.map((row, moveNum) => {
                     if (moveNum === 0) return null;
 

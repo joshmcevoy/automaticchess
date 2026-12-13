@@ -12,10 +12,6 @@ urlpatterns = [
 
     path("api/bots", botapi.getBots),
     path("api/bots/<str:botId>", botapi.getBot)
-    #path("api/games/count", gameapi.getCount),
-    #path("api/games/<str:gameId>", gameapi.getGames),
-    #path("api/bots", botapi.getBot),
-    #path("api/bots/<str:botId>", botapi.getBot)
 ]
 
 if settings.DEBUG:

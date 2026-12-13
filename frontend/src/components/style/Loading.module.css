@@ -1,0 +1,13 @@
+.loadingParent {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.loadingText {
+    font-style: italic;
+    padding: 20px;
+    font-size: 25px;
+    letter-spacing: 2px;
+    color: var(--colour-text-secondary);
+}

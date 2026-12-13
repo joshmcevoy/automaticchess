@@ -1,11 +1,12 @@
 import { Routes, Route, Link, useLocation } from "react-router";
-import GameView from './GameView';
-import Ladder from "./ladder";
-import EngineView from "./EngineView";
-import EnginesList from "./EnginesList";
-import GameHistoryView from "./GameHistoryView";
-import './style/global.css'
-import AboutView from "./AboutView";
+import GameView from './game/GameView';
+import Ladder from "./ladder/LadderView";
+import EngineView from "./engine/EngineView";
+import EnginesList from "./engineslist/EnginesList";
+import GameHistoryView from "./gamehistory/GameHistoryView";
+import './style/global.css';
+import './style/tables.css';
+import AboutView from "./about/AboutView";
 import { PROJ_NAME } from "./config";
 
 function App() {

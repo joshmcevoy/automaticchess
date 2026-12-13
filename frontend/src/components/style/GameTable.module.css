@@ -1,0 +1,23 @@
+.gameTableRow {
+    position: relative;
+}
+
+.gameTableRowLink {
+    display: block;
+}
+
+.gameTableRowLink::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.gameTableRow:hover {
+    background-color: var(--colour-background-tertiary);
+}
+
+.gameTableRowLink:focus-visible::after {
+    outline: 2px solid var(--colour-accent1-primary);
+    outline-offset: -2px;
+}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import styles from "./Chessboard.module.css";
-import ResultsPane from '../ResultsPane.tsx';
+import ResultsPane from './ResultsPane.tsx';
 import { type Game } from '../api/games.ts';
 import { type Board, parseFEN } from './Board.ts';
 import { useGameSocket } from './useGameSocket.ts';
@@ -13,7 +13,7 @@ function Square({ isDark, row, col, board, width, height }: {
     width: number;
     height: number;
 }) {
-    const piece = board[row]?.[col];
+    const piece = board.Pieces[row]?.[col];
 
     const isUpperCase = (str: string) => str === str.toUpperCase();
 
@@ -31,7 +31,7 @@ function Square({ isDark, row, col, board, width, height }: {
 }
 
 type ChessboardOptions = {
-    game: Game;
+    game: Game | null;
     setGame: React.Dispatch<React.SetStateAction<Game | null>>;
     width?: number;
     height?: number;
@@ -39,24 +39,28 @@ type ChessboardOptions = {
 }
 
 function Chessboard({ game, setGame, width = 90, height = 90, hideResults=false }: ChessboardOptions) {
-    const [board, setBoard] = useState<Board>(parseFEN());
+    const [board, setBoard] = useState<Board>(parseFEN);
     const [resultsPaneDismissed, setresultsPaneDismissed] = useState(false);
 
-    const resultsPaneVisible = game.ongoing === false && !hideResults && !resultsPaneDismissed;
+    const resultsPaneVisible = (game?.ongoing ?? false) === false && !hideResults && !resultsPaneDismissed;
+
+    const gameId = game !== null ? game.gameid : null;
+    const [gameOngoingOnRender] = useState(game?.ongoing ?? false); // was the game in play when the page was loaded?
 
     // receive each board move
     useGameSocket({
-        gameId: game.gameid,
+        gameId: gameId,
         setBoard: setBoard,
         setGame: setGame
     });
 
     return (
         <div style={{ position: "relative" }}>
-            {resultsPaneVisible &&
+            {resultsPaneVisible && game &&
                 <ResultsPane
                     game={game}
                     onClose={() => setresultsPaneDismissed(true)}
+                    liveGame={gameOngoingOnRender}
                 />
             }
             <div style={{ gridTemplateColumns: `repeat(8, ${width}px)` }} className={styles.chessboard}>

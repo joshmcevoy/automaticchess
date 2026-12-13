@@ -19,3 +19,20 @@
     overflow-wrap: anywhere;
     gap: 15px;
 }
+
+.aboutContent h1 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.aboutContent h2 {
+    margin-top: 2rem;
+}
+
+.aboutContent p {
+    line-height: 1.6;
+}
+
+.aboutContent li {
+    margin-bottom: 0.5rem;
+}

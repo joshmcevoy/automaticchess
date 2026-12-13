@@ -1,8 +1,7 @@
-//import { API_URL } from "../config.ts";
+import { API_URL } from "../config.ts";
 import { fetchJSON } from "./client.ts";
 import { type Bot } from "./bots.ts";
 
-const API_URL = "http://127.0.0.1:8000"; //change later
 const endpoint = "/api/games";
 
 export type Move = {
@@ -32,10 +31,10 @@ export async function loadGame({ gameId }: { gameId: number }): Promise<Game | n
     return fetchJSON<Game>(`${API_URL}${endpoint}/${String(gameId)}`);
 }
 
-export async function loadGameLatest({ ongoing }: { ongoing?: boolean }): Promise<Game | null> {
+export async function loadGameLatest({ ongoing = false }: { ongoing?: boolean } = {}): Promise<Game | null> {
     const params = new URLSearchParams();
 
-    if (ongoing !== undefined) { params.set("ongoing", String(ongoing)); }
+    params.set("ongoing", String(ongoing));
 
     const query = params.toString();
     const reqURL = query

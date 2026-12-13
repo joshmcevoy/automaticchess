@@ -32,7 +32,7 @@ type GameSocketMessage =
     | GameOverUpdate;
 
 type GameSocketOptions = {
-    gameId: number;
+    gameId: number | null;
     setBoard: Dispatch<SetStateAction<Board>>;
     setGame?: Dispatch<SetStateAction<Game | null>>;
 };
@@ -44,6 +44,11 @@ export function useGameSocket({
 }: GameSocketOptions) {
 
     useEffect(() => {
+        if (gameId === null) {
+            setBoard(parseFEN());
+            return;
+        }
+
         let lastPly = 0;
 
         console.log(`Loading game ${gameId}`);
@@ -125,6 +130,8 @@ export function useGameSocket({
         // gameover: update winner or draw & show results pane
         socket.onmessage = (event) => {
             const update = JSON.parse(event.data) as GameSocketMessage;
+
+            console.log(update);
 
             switch (update.type) {
                 case "game.snapshot":

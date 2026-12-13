@@ -1,22 +1,25 @@
 import { useSearchParams, Link } from "react-router";
-import styles from './style/GameHistoryView.module.css';
+import styles from './style/Pagination.module.css';
+import Loading from "./Loading";
 
-function Pagination<T>({ title, subtitle, data, dataCount, renderTable }: {
+type PaginationOptions = {
     title?: string;
     subtitle?: string;
     data: T[] | null;
     dataCount: number;
     renderTable: (data: T[]) => React.ReactNode
-}) {
-    const [params, setParams] = useSearchParams();
+}
 
-    if (data == null) return;
+function Pagination<T>({ title, subtitle, data, dataCount, renderTable }: PaginationOptions) {
+    const [params] = useSearchParams();
 
     const pageNum = Number(params.get("page"));
     const page = Number.isNaN(pageNum) ? 0 : pageNum;
-    const lastPage = Math.ceil(dataCount / data.length);
+    const lastPage = Math.ceil(dataCount / (data?.length ?? 1));
 
     function renderPagination() {
+        if (data === null) return;
+
         const start = Math.max(1, page - 2);
         const pages: number[] = Array.from({ length: 5 }, (_, index) => start + index);
 
@@ -46,7 +49,7 @@ function Pagination<T>({ title, subtitle, data, dataCount, renderTable }: {
             <div className="pageTitleBanner">
                 <div className="left">
                     {title && <h2>{title}</h2>}
-                    {subtitle && <h3 className="subtitle">{ subtitle }</h3>}
+                    {subtitle && data && <h3 className="subtitle">{ subtitle }</h3>}
                 </div>
                 <div className="right">
                     <p>{ renderPagination() }</p>
@@ -54,7 +57,18 @@ function Pagination<T>({ title, subtitle, data, dataCount, renderTable }: {
             </div>
 
             <div className="games">
-                { renderTable(data) }
+                {
+                    data !== null
+                        ? renderTable(data)
+                        : <Loading />
+                }
+            </div>
+            <div className="pageTitleBanner" style={{ border: "none" }}>
+                <div className="left">
+                </div>
+                <div className="right">
+                    <p>{ renderPagination() }</p>
+                </div>
             </div>
         </>
     );

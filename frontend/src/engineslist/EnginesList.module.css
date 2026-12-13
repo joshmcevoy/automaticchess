@@ -1,0 +1,30 @@
+.engineGrid {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 50px;
+}
+
+.engineGrid > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.engineCard {
+    display: flex;
+    flex-direction: column;
+}
+
+.engineCard img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 15%;
+}
+
+.engineName {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}

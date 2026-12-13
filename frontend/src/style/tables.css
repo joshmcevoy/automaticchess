@@ -1,0 +1,27 @@
+table {
+    width: 100%;
+    table-layout: auto;
+}
+
+td, tr, table {
+    border-collapse: collapse;
+}
+
+td, th {
+    text-align: left;
+    vertical-align: middle;
+    padding-top: 15px; padding-bottom: 15px;
+    font-size: 18px;
+}
+
+th {
+    color: var(--colour-text-secondary);
+}
+
+.rowL {
+    background-color: var(--colour-background);
+}
+
+.rowD {
+    background-color: var(--colour-background-secondary);
+}
