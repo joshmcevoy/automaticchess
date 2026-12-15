@@ -3,8 +3,6 @@ import type { Game } from '../api/games';
 
 function MovesPanel({ game }: { game: Game | null }) {
 
-    console.log(game);
-
     const moves = game?.moves ?? [];
 
     const ongoing = game?.ongoing ?? false;

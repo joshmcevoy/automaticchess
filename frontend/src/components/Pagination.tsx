@@ -10,7 +10,7 @@ type PaginationOptions = {
     renderTable: (data: T[]) => React.ReactNode
 }
 
-function Pagination<T>({ title, subtitle, data, dataCount, renderTable }: PaginationOptions) {
+function Pagination({ title, subtitle, data, dataCount, renderTable }: PaginationOptions) {
     const [params] = useSearchParams();
 
     const pageNum = Number(params.get("page"));

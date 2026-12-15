@@ -131,8 +131,6 @@ export function useGameSocket({
         socket.onmessage = (event) => {
             const update = JSON.parse(event.data) as GameSocketMessage;
 
-            console.log(update);
-
             switch (update.type) {
                 case "game.snapshot":
                     parseGameSnapshot(update);

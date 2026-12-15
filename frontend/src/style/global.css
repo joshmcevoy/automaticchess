@@ -35,6 +35,7 @@
 
     --colour-win: #397B5C;
     --colour-draw: #C8BDB2;
+    --colour-draw-text: #847e78; /* the light mode draw colour is a bit too light in light mode */
     --colour-loss: #BC594C;
 }
 
@@ -71,6 +72,7 @@
 
         --colour-win: #80C6A0;
         --colour-draw: #ADA39A;
+        --colour-draw-text: #ADA39A;
         --colour-loss: #EB877B;
     }
 }
@@ -293,16 +295,16 @@ p {
 
 .playerinfocell {
     margin-left: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
 }
 
 .playerinfocell > div {
     display: flex;
     flex-direction: row;
     align-items: center;
-}
-
-.playerinfocell > div:first-of-type {
-    padding-bottom: 15px;
 }
 
 .playerinfocell > div > img {

@@ -1,0 +1,46 @@
+.gamesPlayed {
+    display: flex;
+    width: fit-content;
+    flex-direction: column;
+}
+
+.gamesPlayed .wld {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.last5Games {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.resultSquare {
+    width: 20px; height: 20px;
+    background-color: gray;
+}
+
+.resultSquare.win {
+    background-color: var(--colour-win);
+}
+
+.resultSquare.draw {
+    background-color: var(--colour-draw);
+}
+
+.resultSquare.loss {
+    background-color: var(--colour-loss);
+}
+
+p.win {
+    color: var(--colour-win);
+}
+
+p.draw {
+    color: var(--colour-draw-text);
+}
+
+p.loss {
+    color: var(--colour-loss);
+}

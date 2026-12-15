@@ -35,7 +35,24 @@ def calculateBotStats(botId):
         ),
     )
 
+    games = games.filter(
+        Q(winner__isnull=False) | Q(isDraw=True)
+    ).order_by("-id")[:5]
+
+    last5games = [
+        {
+            "gameid": game.gameid,
+            "result": (
+                "draw" if game.isDraw
+                else "win" if game.winner_id == int(botId)
+                else "loss"
+            )
+        }
+        for game in games
+    ]
+
     stats["ongoingGames"] = stats["totalGames"] - stats["completedGames"]
+    stats["last5Games"] = last5games
 
     return stats
 

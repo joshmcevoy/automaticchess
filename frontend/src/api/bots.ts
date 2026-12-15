@@ -3,6 +3,11 @@ import { API_URL } from "../config.ts";
 
 const endpoint = "/api/bots";
 
+export type GameResult = {
+    gameId: number;
+    result: "win" | "loss" | "draw";
+}
+
 export type BotStats = {
     totalGames: number;
     completedGames: number;
@@ -10,6 +15,7 @@ export type BotStats = {
     draws: number;
     losses: number;
     ongoingGames: number;
+    last5Games: GameResult[];
 }
 
 export type Bot = {

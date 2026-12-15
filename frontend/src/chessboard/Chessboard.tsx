@@ -32,7 +32,7 @@ function Square({ isDark, row, col, board, width, height }: {
 
 type ChessboardOptions = {
     game: Game | null;
-    setGame: React.Dispatch<React.SetStateAction<Game | null>>;
+    setGame?: React.Dispatch<React.SetStateAction<Game | null>>;
     width?: number;
     height?: number;
     hideResults?: boolean;
