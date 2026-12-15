@@ -47,7 +47,7 @@ function ResultsPane({ game, onClose, liveGame = false }: { game?: Game; onClose
                     <div className={styles.winDetails}>
                         { getResultText() }
                     </div>
-                    {liveGame &&
+                    {!liveGame &&
                         <Link
                             to={`/game/${nextGameId ?? ""}`}
                             className="buttonDefault"
